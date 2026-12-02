@@ -96,8 +96,18 @@ function dbPayload(d, numeroOS){
  };
 }
 function renderPhotoPreviews(){
- const render=(side,box)=>{const existing=currentPhotos.filter(p=>p.lado===side).map(p=>({name:p.nome||"Foto salva",url:p.url||"",saved:true}));const pending=pendingPhotos[side].map((p,i)=>({name:p.name,url:URL.createObjectURL(p),index:i,saved:false}));$(box).innerHTML=[...existing,...pending].map(p=>'<div class="photo-thumb"><img src="'+esc(p.url)+'" alt="'+esc(p.name)+'"><small>'+esc(p.name)+'</small></div>').join("")||'<span class="muted">Nenhuma foto adicionada.</span>'};
+ const render=(side,box)=>{const existing=currentPhotos.map((p,i)=>({...p,_index:i})).filter(p=>p.lado===side).map(p=>({name:p.nome||"Foto salva",url:p.url||"",saved:true,index:p._index}));const pending=pendingPhotos[side].map((p,i)=>({name:p.name,url:URL.createObjectURL(p),index:i,saved:false}));$(box).innerHTML=[...existing,...pending].map(p=>'<div class="photo-thumb"><img src="'+esc(p.url)+'" alt="'+esc(p.name)+'"><small>'+esc(p.name)+'</small><button type="button" class="danger photo-remove" data-photo-side="'+side+'" data-photo-index="'+p.index+'" data-photo-saved="'+(p.saved?'1':'0')+'">Excluir</button></div>').join("")||'<span class="muted">Nenhuma foto adicionada.</span>'};
  render("antes","photosBeforePreview");render("depois","photosAfterPreview");
+}
+async function removeOSPhoto(side,index,saved){
+ if(!confirm("Excluir esta foto/arquivo da Ordem de Serviço?"))return;
+ if(!saved){pendingPhotos[side].splice(index,1);renderPhotoPreviews();return}
+ const photo=currentPhotos[index];if(!photo)return;
+ const next=currentPhotos.filter((_,i)=>i!==index);
+ if(editing){const result=await db.from("ordens_servico").update({fotos_pecas:next}).eq("id",editing).eq("user_id",user.id);if(result.error){showMessage("msg","Não foi possível excluir a foto: "+result.error.message);return}}
+ currentPhotos=next;
+ if(photo.path){const removed=await db.storage.from("os-fotos").remove([photo.path]);if(removed.error){showMessage("msg","A referência foi removida da OS, mas houve erro ao apagar o arquivo: "+removed.error.message);}}
+ renderPhotoPreviews();showMessage("msg","Foto excluída da Ordem de Serviço.");
 }
 function queuePhotos(side,input){const files=[...(input.files||[])].filter(f=>f.type.startsWith("image/"));pendingPhotos[side].push(...files);input.value="";renderPhotoPreviews()}
 async function showSavedPhotoUrls(){
@@ -124,6 +134,7 @@ async function savePendingPhotos(osId){
  }
  pendingPhotos={antes:[],depois:[]};
 }
+document.addEventListener("click",e=>{const b=e.target.closest(".photo-remove");if(b)removeOSPhoto(b.dataset.photoSide,Number(b.dataset.photoIndex),b.dataset.photoSaved==="1")});
 $("photosBefore").addEventListener("change",e=>queuePhotos("antes",e.target));
 $("photosAfter").addEventListener("change",e=>queuePhotos("depois",e.target));
 async function insertOSWithUniqueNumber(d){
