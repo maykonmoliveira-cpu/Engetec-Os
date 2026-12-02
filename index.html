@@ -81,12 +81,13 @@ function reset(){editing=null;$("form").reset();$("saveBtn").textContent="Salvar
 function detail(){const o={};fields.forEach(k=>o[k]=$(k).value);o.assinatura_cliente=signature(c1);o.assinatura_tecnico=signature(c2);return o}
 function makeOSNumber(){return Math.floor(100000+Math.random()*900000)}
 function formatOSNumber(n){const digits=String(n??"").replace(/\D/g,"");return "OS-"+(digits.length>6?digits.slice(-6):digits)}
+function photosForDatabase(photos=currentPhotos){return photos.map(({url,...photo})=>photo)}
 function dbPayload(d, numeroOS){
  const openedAt=d.data?(d.data+"T"+(d.hora||"00:00")+":00"):new Date().toISOString();
  const detail={data:d.data,hora:d.hora,cliente:d.cliente,documento:d.documento,contato:d.contato,endereco:d.endereco,equipamento:d.equipamento,marca:d.marca,modelo:d.modelo,serie:d.serie,patrimonio:d.patrimonio,relato:d.relato,diagnostico:d.diagnostico,servico:d.servico,pecas:d.pecas,tecnico:d.tecnico,assinatura_cliente:d.assinatura_cliente,assinatura_tecnico:d.assinatura_tecnico};
  const numero=numeroOS||makeOSNumber();
  return {
-  user_id:user.id,numero_os:numero,numero:formatOSNumber(numero),fotos_pecas:currentPhotos,
+  user_id:user.id,numero_os:numero,numero:formatOSNumber(numero),fotos_pecas:photosForDatabase(),
   data:d.data||null,hora:d.hora||null,cliente:d.cliente||null,documento:d.documento||null,
   contato:d.contato||null,endereco:d.endereco||null,equipamento:d.equipamento||null,
   marca:d.marca||null,modelo:d.modelo||null,serie:d.serie||null,patrimonio:d.patrimonio||null,
@@ -131,7 +132,7 @@ async function savePendingPhotos(osId){
  }
  if(additions.length){
   const all=[...currentPhotos,...additions];
-  const saved=await db.from("ordens_servico").update({fotos_pecas:all}).eq("id",osId).eq("user_id",user.id);
+  const saved=await db.from("ordens_servico").update({fotos_pecas:photosForDatabase(all)}).eq("id",osId).eq("user_id",user.id);
   if(saved.error)throw saved.error;
   currentPhotos=all;
  }
