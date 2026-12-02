@@ -203,8 +203,9 @@ async function saveBudget(e){
    }
    if(!result||result.error)throw lastError||new Error("Não foi possível gerar um número exclusivo para o orçamento.");
   }
-  alert("Orçamento "+result.data.numero+" salvo com sucesso.");
-  await loadBudgets();newBudget();
+  editingBudget=result.data.id;
+  alert("Orçamento "+result.data.numero+" salvo com sucesso. Os dados foram mantidos na tela para gerar o PDF ou continuar a edição.");
+  await loadBudgets();
  }catch(err){alert("Não foi possível salvar o orçamento: "+(err?.message||String(err)));console.error("ENGETEC saveBudget",err)}
  finally{button.disabled=false;button.textContent=original}
 }
