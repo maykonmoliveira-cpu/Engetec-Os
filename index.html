@@ -58,7 +58,8 @@ const SUPABASE_KEY="sb_publishable_TlAC5LaFcS_3-WpAgUQeWQ_vOyautpO";
 const $=id=>document.getElementById(id);
 window.addEventListener("error",e=>{const box=$("loginMsg");if(box){box.textContent="Erro interno do aplicativo: "+(e.message||"falha JavaScript");box.classList.remove("hidden")}});
 window.addEventListener("unhandledrejection",e=>{const box=$("loginMsg");if(box){box.textContent="Falha ao iniciar: "+(e.reason?.message||String(e.reason||"erro desconhecido"));box.classList.remove("hidden")}});
-let db=null,user=null,rows=[],editing=null,budgetRows=[],editingBudget=null,budgetItems=[];\nlet pendingPhotos={antes:[],depois:[]}, currentPhotos=[];
+let db=null,user=null,rows=[],editing=null,budgetRows=[],editingBudget=null,budgetItems=[];
+let pendingPhotos={antes:[],depois:[]}, currentPhotos=[];
 
 
 const fields=["data","hora","fechamento","status","cliente","documento","contato","endereco","equipamento","marca","modelo","serie","patrimonio","relato","diagnostico","servico","pecas","tecnico","orcamento","orcamento_status","observacoes"];
