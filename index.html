@@ -183,7 +183,7 @@ function printDocument(title,body){
  :root{--navy:#10345b;--blue:#1769aa;--pale:#edf4fa;--ink:#243447;--muted:#64748b;--line:#d6e0e9}
  *{box-sizing:border-box}body{font:13px/1.5 Arial,Helvetica,sans-serif;color:var(--ink);margin:0;background:#f3f6f9}
  .sheet{max-width:900px;margin:26px auto;background:#fff;padding:34px 42px;box-shadow:0 4px 24px #18324a18}
- .toolbar{max-width:900px;margin:14px auto 0;padding:10px 42px;text-align:right}
+ .toolbar{max-width:900px;margin:14px auto 0;padding:10px 42px;display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:8px}.toolbar button{width:auto;max-width:100%;padding:9px 13px;font-size:13px;line-height:1.2;white-space:nowrap;flex:0 1 auto}.toolbar p{flex-basis:100%;text-align:center}
  button{background:var(--navy);color:#fff;border:0;border-radius:7px;padding:12px 20px;font-size:15px;font-weight:700}
  .brand{display:flex;flex-direction:row;justify-content:space-between;align-items:center;border-bottom:2px solid var(--blue);padding:0 0 4px;margin-bottom:8px;gap:8px;width:100%;box-sizing:border-box}
  .brand-left{position:relative;display:flex;align-items:center;width:auto;flex:1;min-width:0;max-width:100%;height:56px;margin:0;padding:0}.brand-sub-overlay{position:absolute;left:35%;top:72%;width:63%;height:auto;display:flex;align-items:center;justify-content:center;background:#fff;color:#092b55;font-family:Arial,Helvetica,sans-serif;font-size:6px;font-weight:700;letter-spacing:-.2px;line-height:1.15;white-space:nowrap;text-align:center;text-rendering:geometricPrecision;-webkit-font-smoothing:antialiased}
@@ -219,8 +219,8 @@ function printDocument(title,body){
  @media(max-width:560px){.sheet{padding:20px 16px}.brand{gap:6px;padding-bottom:3px;margin-bottom:6px}.brand-left{height:48px}.brand-logo{height:56px;max-height:none;width:auto;max-width:280px}.brand-sub-overlay{font-size:6px}.brand-tag{font-size:6px;padding:3px 5px}}
  @media(max-width:700px){
  .sheet{width:100%;max-width:100%;margin:0;padding:20px 16px;overflow:hidden}
- .toolbar{width:100%;max-width:100%;margin:0;padding:10px 18px;text-align:center}
- .toolbar button{max-width:100%;white-space:normal}
+ .toolbar{width:100%;max-width:100%;margin:0;padding:10px 12px;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px}
+ .toolbar button{width:auto;max-width:calc(100% - 4px);padding:9px 12px;font-size:12px;white-space:normal;flex:0 1 auto}
  .brand{flex-direction:row;flex-wrap:nowrap;align-items:center;gap:8px}
  .brand-left{display:flex;width:auto;min-width:0;max-width:100%;height:48px;flex:1}
  .brand-logo{width:auto;max-width:280px;height:56px;max-height:none;flex:none}
