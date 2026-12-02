@@ -316,12 +316,19 @@ function budgetPrint(x){
 function formatDateBR(value){const m=String(value||"").match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?m[3]+"/"+m[2]+"/"+m[1]:(value||"—")}
 function osMeta(number,d,status){const displayNumber=formatOSNumber(number);return '<div class="doc-title"><h1 class="os-title">ORDEM DE SERVIÇO TÉCNICA</h1><div class="doc-number">'+esc(displayNumber)+'</div></div><div class="meta-grid"><div class="meta"><small>Data de abertura</small><strong>'+esc(formatDateBR(d.data))+'</strong></div><div class="meta"><small>Status</small><strong>'+esc(status||"—")+'</strong></div><div class="meta"><small>Cliente</small><strong>'+esc(d.cliente||"—")+'</strong></div></div>'}
 function osFields(items){return '<div class="field-grid">'+items.map(([label,value,full])=>{const extra=label==='Hora de início'?' time-start':label==='Hora de encerramento'?' time-end':'';return '<div class="field'+(full?' full':'')+extra+'"><b>'+esc(label)+'</b><span>'+esc(value||"—")+'</span></div>'}).join('')+'</div>'}
+function photoEvidenceHTML(photos){
+ const list=Array.isArray(photos)?photos:[];
+ if(!list.length)return '';
+ const sideHTML=(side,label)=>{const items=list.filter(p=>p.lado===side&&p.url);if(!items.length)return '';return '<h4 style="margin:12px 0 6px;color:#0b3b78">'+label+'</h4><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">'+items.map(p=>'<figure style="margin:0;break-inside:avoid"><img src="'+esc(p.url)+'" alt="Evidência '+label+'" style="width:100%;max-height:230px;object-fit:contain;border:1px solid #dce3ec;border-radius:7px"><figcaption style="font-size:11px;color:#64748b;margin-top:4px">'+esc(p.nome||'Foto')+'</figcaption></figure>').join('')+'</div>'};
+ return '<h3>4. Evidências fotográficas das peças substituídas</h3>'+sideHTML('antes','Antes da substituição')+sideHTML('depois','Depois da substituição');
+}
 function buildOSHTML(d,number,status,closing,checkHTML){
  let html=osMeta(number,d,status);
  html+='<h3>1. Identificação do cliente</h3>'+osFields([['Cliente / Razão social',d.cliente,true],['CPF / CNPJ',d.documento],['Contato',d.contato],['Endereço',d.endereco,true]]);
  html+='<h3>2. Identificação do equipamento</h3>'+osFields([['Tipo de equipamento',d.equipamento],['Marca',d.marca],['Modelo',d.modelo],['Número de série',d.serie],['Patrimônio',d.patrimonio]]);
  html+='<h3>3. Atendimento técnico</h3>'+osFields([['Relato do cliente',d.relato,true],['Diagnóstico técnico',d.diagnostico,true],['Serviços executados',d.servico,true],['Peças e materiais',d.pecas,true],['Responsável pelo atendimento',d.tecnico,true],['Hora de início',d.hora],['Hora de encerramento',closing||d.fechamento],['Orçamento (R$)',d.orcamento===''?'—':money(d.orcamento)],['Condição do orçamento',d.orcamento_status],['Observações finais',d.observacoes,true]]);
- html+=(checkHTML||'')+'<h3>4. Finalização e assinaturas</h3><div class="sign">'+signatureMarkup(d.assinatura_cliente,'Assinatura do cliente')+signatureMarkup(d.assinatura_tecnico,'Assinatura do técnico responsável')+'</div>';
+ html+=photoEvidenceHTML(d.fotos_pecas);
+ html+=(checkHTML||'')+'<h3>5. Finalização e assinaturas</h3><div class="sign">'+signatureMarkup(d.assinatura_cliente,'Assinatura do cliente')+signatureMarkup(d.assinatura_tecnico,'Assinatura do técnico responsável')+'</div>';
  return html;
 }
 async function printOS(){
@@ -329,6 +336,9 @@ async function printOS(){
  // Os campos obrigatórios continuam sendo validados ao salvar a OS.
  const d=detail(),o=editing?rows.find(x=>String(x.id)===String(editing)):null;
  const number=o?formatOSNumber(o.numero_os):'PRÉVIA - OS não salva';
+ const pending=["antes","depois"].flatMap(side=>pendingPhotos[side].map(file=>({lado:side,nome:file.name,url:URL.createObjectURL(file)})));
+ d.fotos_pecas=[...currentPhotos,...pending];
+ for(const p of d.fotos_pecas){if(!p.url&&p.path){const signed=await db.storage.from("os-fotos").createSignedUrl(p.path,3600);if(!signed.error)p.url=signed.data.signedUrl}}
  printDocument(number,buildOSHTML(d,number,d.status,d.fechamento,""));
 }
 async function printSavedOS(id){
@@ -336,6 +346,7 @@ async function printSavedOS(id){
  const d=unpackOS(o),number=formatOSNumber(o.numero_os);
  d.data=d.data||String(o.data_abertura||'').slice(0,10);d.hora=d.hora||String(o.data_abertura||'').slice(11,16);
  d.tecnico=d.tecnico||o.tecnico_responsavel;d.orcamento=o.orcamento==null?'':String(o.orcamento);d.orcamento_status=o.orcamento_status;d.observacoes=o.observacoes||d.observacoes;
+ d.fotos_pecas=Array.isArray(o.fotos_pecas)?await Promise.all(o.fotos_pecas.map(async p=>{if(p.url)return p;if(!p.path)return p;const signed=await db.storage.from("os-fotos").createSignedUrl(p.path,3600);return signed.error?p:{...p,url:signed.data.signedUrl}})):[];
  printDocument(number,buildOSHTML(d,number,o.status,o.fechamento,""));
 }
 function showModule(which){const budget=which==='budget';$("form").classList.toggle("hidden",budget);$("listCard").classList.toggle("hidden",budget);$("checklistCard").classList.toggle("hidden",budget);$("budgetModule").classList.toggle("hidden",!budget);if(budget){if(!$("budgetNum").value)newBudget();loadBudgets()}}
