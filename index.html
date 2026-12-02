@@ -322,11 +322,16 @@ async function makeOnePagePDF(){
    return new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;});
   }));
   const canvas=await html2canvas(sheet,{scale:2,useCORS:true,backgroundColor:"#ffffff",logging:false,windowWidth:1000});
+  if(!canvas.width||!canvas.height)throw new Error("Não foi possível medir o conteúdo do documento.");
   const pdf=new window.jspdf.jsPDF({orientation:"portrait",unit:"mm",format:"a4",compress:true});
   const pageW=210,pageH=297,margin=6;
-  const fit=Math.min((pageW-2*margin)/canvas.width,(pageH-2*margin)/canvas.height);
-  const width=canvas.width*fit,height=canvas.height*fit;
+  // O documento inteiro é convertido em uma única imagem proporcional e inserido
+  // na única página A4 do PDF. O ajuste considera a altura total, sem recortes.
+  const availableW=pageW-2*margin,availableH=pageH-2*margin;
+  const scale=Math.min(availableW/canvas.width,availableH/canvas.height);
+  const width=canvas.width*scale,height=canvas.height*scale;
   pdf.addImage(canvas.toDataURL("image/jpeg",0.94),"JPEG",(pageW-width)/2,(pageH-height)/2,width,height,undefined,"FAST");
+  if(pdf.getNumberOfPages()!==1)throw new Error("O documento não ficou em uma única página A4.");
   return pdf.output("blob");
  }finally{sheet.classList.remove("pdf-compact");}
 }
