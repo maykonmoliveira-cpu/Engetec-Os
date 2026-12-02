@@ -185,7 +185,7 @@ function printDocument(title,body){
  .sheet{max-width:900px;margin:26px auto;background:#fff;padding:34px 42px;box-shadow:0 4px 24px #18324a18}
  .toolbar{max-width:900px;margin:10px auto 0;padding:8px 16px;display:flex;flex-direction:row;justify-content:center;align-items:center;flex-wrap:nowrap;gap:10px}.toolbar button{display:inline-flex;align-items:center;justify-content:center;width:auto;min-width:0;max-width:calc(50% - 5px);margin:0;padding:8px 11px;font-size:12px;line-height:1.2;white-space:normal;flex:0 1 auto}.toolbar p{flex-basis:100%;text-align:center}
  button{background:var(--navy);color:#fff;border:0;border-radius:7px;padding:12px 20px;font-size:15px;font-weight:700}
- .brand{display:flex;flex-direction:row;justify-content:space-between;align-items:center;border-bottom:2px solid #0877bd;padding:0 0 5px;margin-bottom:14px;gap:8px;width:100%;box-sizing:border-box}
+ .brand{position:relative;display:flex;flex-direction:row;justify-content:space-between;align-items:center;border:0!important;padding:0 0 8px;margin-bottom:14px;gap:8px;width:100%;box-sizing:border-box}.brand::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:#0877bd!important;opacity:1;display:block}
  .brand-left{position:relative;display:flex;align-items:center;width:auto;flex:1;min-width:0;max-width:100%;height:56px;margin:0;padding:0}.brand-sub-overlay{position:absolute;left:35%;top:72%;width:63%;height:auto;display:flex;align-items:center;justify-content:center;background:#fff;color:#092b55;font-family:Arial,Helvetica,sans-serif;font-size:6px;font-weight:700;letter-spacing:-.2px;line-height:1.15;white-space:nowrap;text-align:center;text-rendering:geometricPrecision;-webkit-font-smoothing:antialiased}
  .brand-logo{display:block;width:auto;height:64px;max-width:280px;max-height:none;object-fit:contain;object-position:left center;flex:none}
  .brand-name,.brand-sub{display:none}
@@ -247,7 +247,7 @@ function printDocument(title,body){
  .pdf-compact .brand-left{height:44px}
  .pdf-compact .brand-logo{height:48px;max-width:230px}
  .pdf-compact .brand-tag{font-size:6px;padding:2px 5px}
- .sheet .brand{border-bottom:2px solid #0877bd!important;box-shadow:none!important;background-image:none!important;}
+ .sheet .brand{border:0!important;box-shadow:none!important;background-image:none!important}.sheet .brand::after{background:#0877bd!important;height:2px!important;opacity:1!important}
  .pdf-compact .doc-title{margin-bottom:4px;padding-bottom:4px}
  .pdf-compact .doc-title h1{font-size:14px}
  .pdf-compact .doc-title h1.os-title{font-size:10px}
