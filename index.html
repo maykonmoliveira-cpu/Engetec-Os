@@ -452,5 +452,40 @@ $("logoutBtn").onclick=()=>{
  if(db?.auth) db.auth.signOut({scope:"local"}).catch(err=>console.warn("Supabase signOut:",err));
 };$("showOSHistoryBtn").onclick=()=>showModule("history");$("printBtn").onclick=()=>printOS();$("search").oninput=render;$("loadTemplate").onclick=templates;$("refreshChecklistHistory").onclick=checklistHistory;
 $("backOSBtn").onclick=backFromOSForm;$("backOSBtnTop").onclick=backFromOSForm;$("showBudgetBtn").onclick=async()=>{showModule("budget");await loadBudgets();refreshBudgetClientSuggestions()};$("showOSBtn").onclick=()=>showModule("os");$("showChecklistBtn").onclick=()=>showModule("checklist");$("saveBudgetSigC").onclick=()=>saveBudgetSignature(budgetC,"assinatura_cliente","budgetSigCStatus","saveBudgetSigC");$("saveBudgetSigT").onclick=()=>saveBudgetSignature(budgetT,"assinatura_tecnico","budgetSigTStatus","saveBudgetSigT");$("budgetForm").addEventListener("submit",saveBudget);$("addBudgetItem").onclick=()=>addBudgetItem();$("budgetDiscount").addEventListener("input",updateBudgetTotals);$("budgetClient").addEventListener("change",autofillBudgetClient);$("budgetClient").addEventListener("blur",autofillBudgetClient);$("budgetClient").addEventListener("input",()=>{const v=$("budgetClient").value.trim();if(v.length>=4)autofillBudgetClient()});$("newBudgetBtn").onclick=newBudget;$("budgetHistoryBtn").onclick=()=>{const panel=$("budgetHistoryPanel"),btn=$("budgetHistoryBtn"),opening=panel.classList.contains("hidden");panel.classList.toggle("hidden",!opening);btn.setAttribute("aria-expanded",opening?"true":"false");btn.textContent=opening?"Fechar histórico de orçamentos":"Histórico de orçamentos";if(opening){loadBudgets();panel.scrollIntoView({behavior:"smooth",block:"start"})}};$("budgetPdfBtn").onclick=()=>budgetPrint({...budgetPayload(),...budgetMath()});$("budgetSearch").oninput=renderBudgets;$("budgetList").addEventListener("click",e=>{const u=e.target.closest("[data-budget-use]"),a=e.target.closest("[data-budget-edit]"),b=e.target.closest("[data-budget-pdf]"),d=e.target.closest("[data-budget-delete]");if(u)useBudgetAsBase(u.dataset.budgetUse);if(a)editBudget(a.dataset.budgetEdit);if(b){const x=budgetRows.find(v=>String(v.id)===String(b.dataset.budgetPdf));if(x)budgetPrint(x)}if(d)deleteBudget(d.dataset.budgetDelete)});$("printBtn").onclick=printOS;start();
+
+<script>
+/* Fallback independente de autenticação — mantém o projeto ENGETEC OS */
+(function(){
+ const msg=document.getElementById("loginMsg");
+ function show(text){if(msg){msg.textContent=text;msg.classList.remove("hidden")}}
+ async function access(create){
+  const email=document.getElementById("email").value.trim();
+  const password=document.getElementById("password").value;
+  if(!email||!password){show("Informe e-mail e senha.");return}
+  const login=document.getElementById("loginBtn"),signup=document.getElementById("signupBtn");
+  login.disabled=signup.disabled=true;show("Conectando ao sistema...");
+  try{
+   const sdk=await window.__supabaseReady;
+   if(!sdk||typeof sdk.createClient!=="function")throw new Error("Biblioteca de acesso indisponível. Verifique a conexão e tente novamente.");
+   const client=sdk.createClient("https://pmdhjxdpyjnfhtyourzd.supabase.co","sb_publishable_DTWx5RpaN7PC0_Amm43x5Q_ASj8Ak9Y");
+   const result=create
+    ?await client.auth.signUp({email,password,options:{emailRedirectTo:"https://maykonmoliveira-cpu.github.io/Engetec-Os/"}})
+    :await client.auth.signInWithPassword({email,password});
+   if(result.error)throw result.error;
+   if(create&&!result.data.session){show("Conta criada. Confirme o e-mail recebido e depois faça login.");return}
+   show("Acesso confirmado. Atualizando o aplicativo...");
+   window.location.reload();
+  }catch(error){show("Falha no acesso: "+(error&&error.message?error.message:"Não foi possível conectar."))}
+  finally{login.disabled=signup.disabled=false}
+ }
+ document.addEventListener("click",function(event){
+  const button=event.target.closest("#loginBtn,#signupBtn");
+  if(!button)return;
+  event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
+  access(button.id==="signupBtn");
+ },true);
+})();
+</script>
+
 </script>
 </body></html>
