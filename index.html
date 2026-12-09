@@ -54,7 +54,7 @@
 <section id="latestOSCard" class="card no-print"><h2>Última ordem gerada</h2><div id="latestOS"></div></section>
 <section id="listCard" class="card no-print hidden"><h2>Ordens cadastradas</h2><input id="search" placeholder="Buscar número, cliente ou equipamento"><div id="list"></div></section></div></main>
 <footer class="app-footer no-print">ENGETEC · CNPJ: 52.509.125/0001-45</footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onload="if(!window.supabase||!window.supabase.createClient){this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2'}" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2'"></script><script>
 "use strict";
 const SUPABASE_URL="https://pmdhjxdpyjnfhtyourzd.supabase.co";
 const SUPABASE_KEY="sb_publishable_DTWx5RpaN7PC0_Amm43x5Q_ASj8Ak9Y";
