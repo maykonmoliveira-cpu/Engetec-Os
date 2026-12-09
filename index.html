@@ -54,7 +54,21 @@
 <section id="latestOSCard" class="card no-print"><h2>Última ordem gerada</h2><div id="latestOS"></div></section>
 <section id="listCard" class="card no-print hidden"><h2>Ordens cadastradas</h2><input id="search" placeholder="Buscar número, cliente ou equipamento"><div id="list"></div></section></div></main>
 <footer class="app-footer no-print">ENGETEC · CNPJ: 52.509.125/0001-45</footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onload="if(!window.supabase||!window.supabase.createClient){this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2'}" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2'"></script><script>
+<script>
+window.__supabaseReady = new Promise((resolve,reject)=>{
+  const sources=["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2","https://unpkg.com/@supabase/supabase-js@2"];
+  let index=0;
+  const loadNext=()=>{
+    if(index>=sources.length){reject(new Error("Não foi possível carregar a biblioteca de acesso. Verifique a conexão ou bloqueio de conteúdo."));return}
+    const script=document.createElement("script");
+    script.src=sources[index++];
+    script.onload=()=>window.supabase&&typeof window.supabase.createClient==="function"?resolve(window.supabase):loadNext();
+    script.onerror=loadNext;
+    document.head.appendChild(script);
+  };
+  loadNext();
+});
+</script><script>
 "use strict";
 const SUPABASE_URL="https://pmdhjxdpyjnfhtyourzd.supabase.co";
 const SUPABASE_KEY="sb_publishable_DTWx5RpaN7PC0_Amm43x5Q_ASj8Ak9Y";
@@ -154,9 +168,9 @@ async function insertOSWithUniqueNumber(d){
  }
  throw lastError||new Error("Não foi possível gerar um número exclusivo para a OS.");
 }
-async function enter(create){const email=$("email").value.trim(),password=$("password").value;if(!email||!password){showMessage("loginMsg","Informe e-mail e senha.");return}hideMessage("loginMsg");$("loginBtn").disabled=$("signupBtn").disabled=true;try{if(!window.supabase?.createClient)throw new Error("A biblioteca de acesso não carregou. Verifique a conexão e atualize a página.");if(!db)db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);const r=create?await db.auth.signUp({email,password}):await db.auth.signInWithPassword({email,password});if(r.error)throw r.error;if(create&&!r.data.session){showMessage("loginMsg","Conta criada. Confirme o e-mail recebido e depois faça login.");return}await start()}catch(e){showMessage("loginMsg","Falha no acesso: "+(e.message||"verifique sua conexão."))}finally{$("loginBtn").disabled=$("signupBtn").disabled=false}}
+async function enter(create){const email=$("email").value.trim(),password=$("password").value;if(!email||!password){showMessage("loginMsg","Informe e-mail e senha.");return}hideMessage("loginMsg");$("loginBtn").disabled=$("signupBtn").disabled=true;try{await window.__supabaseReady;if(!window.supabase?.createClient)throw new Error("A biblioteca de acesso não carregou.");if(!db)db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);const r=create?await db.auth.signUp({email,password}):await db.auth.signInWithPassword({email,password});if(r.error)throw r.error;if(create&&!r.data.session){showMessage("loginMsg","Conta criada. Confirme o e-mail recebido e depois faça login.");return}await start()}catch(e){showMessage("loginMsg","Falha no acesso: "+(e.message||"verifique sua conexão."))}finally{$("loginBtn").disabled=$("signupBtn").disabled=false}}
 window.engetecLogin=(create)=>enter(create);
-async function start(){try{if(!window.supabase?.createClient)throw new Error("A biblioteca Supabase não carregou. Verifique sua conexão e atualize a página.");if(!db)db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);const r=await db.auth.getSession();if(r.error)throw r.error;user=r.data.session?.user||null;if(!user){$("login").classList.remove("hidden");$("app").classList.add("hidden");return}$("login").classList.add("hidden");$("app").classList.remove("hidden");$("who").textContent=user.email||"";reset();await load();showModule("os");await templates();await checklistHistory()}catch(e){$("login").classList.remove("hidden");showMessage("loginMsg","Não foi possível iniciar: "+e.message)}}
+async function start(){try{await window.__supabaseReady;if(!window.supabase?.createClient)throw new Error("A biblioteca Supabase não carregou.");if(!db)db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);const r=await db.auth.getSession();if(r.error)throw r.error;user=r.data.session?.user||null;if(!user){$("login").classList.remove("hidden");$("app").classList.add("hidden");return}$("login").classList.add("hidden");$("app").classList.remove("hidden");$("who").textContent=user.email||"";reset();await load();showModule("os");await templates();await checklistHistory()}catch(e){$("login").classList.remove("hidden");showMessage("loginMsg","Não foi possível iniciar: "+e.message)}}
 async function load(){const r=await db.from("ordens_servico").select("*").order("created_at",{ascending:false});if(r.error){showMessage("msg","Erro ao carregar ordens: "+r.error.message+"\nConfira a tabela e as políticas RLS no Supabase.");return}rows=r.data||[];render();renderLatestOS();if($("budgetClientSuggestions"))refreshBudgetClientSuggestions()}
 function unpackOS(o){let legacy={};try{legacy=JSON.parse(o.descricao||"{}")}catch{legacy={relato:o.descricao||""}}const direct=["data","hora","cliente","documento","contato","endereco","equipamento","marca","modelo","serie","patrimonio","relato","diagnostico","servico","pecas","tecnico","assinatura_cliente","assinatura_tecnico"];direct.forEach(k=>{if(o[k]!==null&&o[k]!==undefined&&o[k]!=="")legacy[k]=o[k]});return legacy}
 function renderLatestOS(){const o=rows[0];$("latestOSCard").classList.toggle("hidden",!o);if(!o){$("latestOS").innerHTML="";return}$("latestOS").innerHTML='<div class="os"><b>'+esc(formatOSNumber(o.numero_os)) + '</b><div class="muted">'+esc(o.equipamento||o.tipo||"") + " — " + esc(o.cliente||"") + " — " + esc(o.status||"") + " — " + esc(o.tecnico||o.tecnico_responsavel||"") + '</div></div>'}
