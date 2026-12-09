@@ -453,7 +453,7 @@ $("logoutBtn").onclick=()=>{
 };$("showOSHistoryBtn").onclick=()=>showModule("history");$("printBtn").onclick=()=>printOS();$("search").oninput=render;$("loadTemplate").onclick=templates;$("refreshChecklistHistory").onclick=checklistHistory;
 $("backOSBtn").onclick=backFromOSForm;$("backOSBtnTop").onclick=backFromOSForm;$("showBudgetBtn").onclick=async()=>{showModule("budget");await loadBudgets();refreshBudgetClientSuggestions()};$("showOSBtn").onclick=()=>showModule("os");$("showChecklistBtn").onclick=()=>showModule("checklist");$("saveBudgetSigC").onclick=()=>saveBudgetSignature(budgetC,"assinatura_cliente","budgetSigCStatus","saveBudgetSigC");$("saveBudgetSigT").onclick=()=>saveBudgetSignature(budgetT,"assinatura_tecnico","budgetSigTStatus","saveBudgetSigT");$("budgetForm").addEventListener("submit",saveBudget);$("addBudgetItem").onclick=()=>addBudgetItem();$("budgetDiscount").addEventListener("input",updateBudgetTotals);$("budgetClient").addEventListener("change",autofillBudgetClient);$("budgetClient").addEventListener("blur",autofillBudgetClient);$("budgetClient").addEventListener("input",()=>{const v=$("budgetClient").value.trim();if(v.length>=4)autofillBudgetClient()});$("newBudgetBtn").onclick=newBudget;$("budgetHistoryBtn").onclick=()=>{const panel=$("budgetHistoryPanel"),btn=$("budgetHistoryBtn"),opening=panel.classList.contains("hidden");panel.classList.toggle("hidden",!opening);btn.setAttribute("aria-expanded",opening?"true":"false");btn.textContent=opening?"Fechar histórico de orçamentos":"Histórico de orçamentos";if(opening){loadBudgets();panel.scrollIntoView({behavior:"smooth",block:"start"})}};$("budgetPdfBtn").onclick=()=>budgetPrint({...budgetPayload(),...budgetMath()});$("budgetSearch").oninput=renderBudgets;$("budgetList").addEventListener("click",e=>{const u=e.target.closest("[data-budget-use]"),a=e.target.closest("[data-budget-edit]"),b=e.target.closest("[data-budget-pdf]"),d=e.target.closest("[data-budget-delete]");if(u)useBudgetAsBase(u.dataset.budgetUse);if(a)editBudget(a.dataset.budgetEdit);if(b){const x=budgetRows.find(v=>String(v.id)===String(b.dataset.budgetPdf));if(x)budgetPrint(x)}if(d)deleteBudget(d.dataset.budgetDelete)});$("printBtn").onclick=printOS;start();
 
-<script>
+
 /* Fallback independente de autenticação — mantém o projeto ENGETEC OS */
 (function(){
  const msg=document.getElementById("loginMsg");
@@ -485,7 +485,7 @@ $("backOSBtn").onclick=backFromOSForm;$("backOSBtnTop").onclick=backFromOSForm;$
   access(button.id==="signupBtn");
  },true);
 })();
-</script>
+
 
 </script>
 </body></html>
